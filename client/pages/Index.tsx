@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, TrendingUp, ChevronRight } from "lucide-react";
+import { Plus, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import CreatePollModal from "@/components/CreatePollModal";
 
