@@ -6,9 +6,6 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 
-// Clean up old polling components
-import "@/pages/Index";
-
 const queryClient = new QueryClient();
 
 export default function App() {
