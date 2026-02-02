@@ -42,7 +42,7 @@ export function CreatePollModal({ isOpen, onClose, onCreatePoll }: CreatePollMod
       return;
     }
 
-    onCreate(question, filledOptions);
+    onCreatePoll(question, filledOptions);
     setQuestion("");
     setOptions(["", ""]);
   };
