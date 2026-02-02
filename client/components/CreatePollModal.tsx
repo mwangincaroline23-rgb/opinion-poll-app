@@ -5,10 +5,10 @@ import { cn } from "@/lib/utils";
 interface CreatePollModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onCreate: (question: string, options: string[]) => void;
+  onCreatePoll: (question: string, options: string[]) => void;
 }
 
-export default function CreatePollModal({ isOpen, onClose, onCreate }: CreatePollModalProps) {
+export function CreatePollModal({ isOpen, onClose, onCreatePoll }: CreatePollModalProps) {
   const [question, setQuestion] = useState("");
   const [options, setOptions] = useState(["", ""]);
   const [error, setError] = useState("");
