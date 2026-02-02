@@ -52,12 +52,12 @@ export default function Index() {
             options: poll.options.map((option) =>
               option.id === optionId
                 ? { ...option, votes: option.votes + 1 }
-                : option
+                : option,
             ),
           };
         }
         return poll;
-      })
+      }),
     );
   };
 
@@ -140,12 +140,15 @@ export default function Index() {
                 <div className="p-6 space-y-3">
                   {poll.options.map((option) => {
                     const percentage = getPercentage(option.votes, totalVotes);
-                    const isSelected = hasVoted && poll.userVotedFor === option.id;
+                    const isSelected =
+                      hasVoted && poll.userVotedFor === option.id;
 
                     return (
                       <div key={option.id}>
                         <button
-                          onClick={() => !hasVoted && handleVote(poll.id, option.id)}
+                          onClick={() =>
+                            !hasVoted && handleVote(poll.id, option.id)
+                          }
                           disabled={hasVoted}
                           className={cn(
                             "w-full text-left p-3 rounded-lg border-2 transition-all",
@@ -155,14 +158,14 @@ export default function Index() {
                             isSelected
                               ? "border-primary bg-primary/5"
                               : "border-gray-200",
-                            !hasVoted && "hover:bg-gray-50"
+                            !hasVoted && "hover:bg-gray-50",
                           )}
                         >
                           <div className="flex items-center justify-between mb-2">
                             <span
                               className={cn(
                                 "font-medium",
-                                isSelected && "text-primary"
+                                isSelected && "text-primary",
                               )}
                             >
                               {option.text}
@@ -179,7 +182,7 @@ export default function Index() {
                                 "h-full rounded-full transition-all duration-300",
                                 isSelected
                                   ? "bg-gradient-to-r from-primary to-secondary"
-                                  : "bg-gradient-to-r from-gray-300 to-gray-400"
+                                  : "bg-gradient-to-r from-gray-300 to-gray-400",
                               )}
                               style={{ width: `${percentage}%` }}
                             />

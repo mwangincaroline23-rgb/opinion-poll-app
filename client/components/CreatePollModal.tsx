@@ -8,7 +8,11 @@ interface CreatePollModalProps {
   onCreatePoll: (question: string, options: string[]) => void;
 }
 
-export function CreatePollModal({ isOpen, onClose, onCreatePoll }: CreatePollModalProps) {
+export function CreatePollModal({
+  isOpen,
+  onClose,
+  onCreatePoll,
+}: CreatePollModalProps) {
   const [question, setQuestion] = useState("");
   const [options, setOptions] = useState(["", ""]);
   const [error, setError] = useState("");
@@ -54,7 +58,9 @@ export function CreatePollModal({ isOpen, onClose, onCreatePoll }: CreatePollMod
       <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
         {/* Header */}
         <div className="sticky top-0 bg-white border-b border-gray-200 px-6 sm:px-8 py-6 flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-gray-900">Create a New Poll</h2>
+          <h2 className="text-2xl font-bold text-gray-900">
+            Create a New Poll
+          </h2>
           <button
             onClick={onClose}
             className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-gray-600 hover:text-gray-900"
@@ -78,7 +84,9 @@ export function CreatePollModal({ isOpen, onClose, onCreatePoll }: CreatePollMod
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-gray-900 placeholder-gray-500"
               maxLength={150}
             />
-            <p className="mt-2 text-xs text-gray-500">{question.length}/150 characters</p>
+            <p className="mt-2 text-xs text-gray-500">
+              {question.length}/150 characters
+            </p>
           </div>
 
           {/* Options Input */}
@@ -93,7 +101,9 @@ export function CreatePollModal({ isOpen, onClose, onCreatePoll }: CreatePollMod
                     <input
                       type="text"
                       value={option}
-                      onChange={(e) => handleOptionChange(index, e.target.value)}
+                      onChange={(e) =>
+                        handleOptionChange(index, e.target.value)
+                      }
                       placeholder={`Option ${index + 1}`}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-gray-900 placeholder-gray-500"
                       maxLength={100}
