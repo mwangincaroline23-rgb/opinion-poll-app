@@ -1,303 +1,229 @@
-import { useState, useMemo } from "react";
-import { Scale, Activity, AlertCircle, Check } from "lucide-react";
+import { useState } from "react";
+import { Plus, TrendingUp } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { CreatePollModal } from "@/components/CreatePollModal";
 import { cn } from "@/lib/utils";
 
-interface BMIResult {
-  bmi: number;
-  category: string;
-  color: string;
-  description: string;
-}
-
-function calculateBMI(weight: number, height: number, isMetric: boolean): BMIResult | null {
-  if (!weight || !height || weight <= 0 || height <= 0) return null;
-
-  let bmiValue: number;
-
-  if (isMetric) {
-    // weight in kg, height in cm
-    bmiValue = weight / (height / 100) ** 2;
-  } else {
-    // weight in lbs, height in inches
-    bmiValue = (weight / (height * height)) * 703;
-  }
-
-  let category = "";
-  let color = "";
-  let description = "";
-
-  if (bmiValue < 18.5) {
-    category = "Underweight";
-    color = "from-blue-400 to-blue-500";
-    description = "You may need to gain weight. Consult with a healthcare provider.";
-  } else if (bmiValue < 25) {
-    category = "Normal Weight";
-    color = "from-green-400 to-green-500";
-    description = "You're at a healthy weight. Keep up the good habits!";
-  } else if (bmiValue < 30) {
-    category = "Overweight";
-    color = "from-yellow-400 to-yellow-500";
-    description = "Consider lifestyle changes like diet and exercise.";
-  } else {
-    category = "Obese";
-    color = "from-red-400 to-red-500";
-    description = "It's important to consult with a healthcare provider.";
-  }
-
-  return {
-    bmi: Math.round(bmiValue * 10) / 10,
-    category,
-    color,
-    description,
-  };
+interface Poll {
+  id: string;
+  title: string;
+  options: {
+    id: string;
+    text: string;
+    votes: number;
+  }[];
+  userVoted?: boolean;
+  userVotedFor?: string;
 }
 
 export default function Index() {
-  const [weight, setWeight] = useState("");
-  const [height, setHeight] = useState("");
-  const [isMetric, setIsMetric] = useState(true);
+  const [polls, setPolls] = useState<Poll[]>([
+    {
+      id: "1",
+      title: "What's your favorite programming language?",
+      options: [
+        { id: "a", text: "JavaScript", votes: 45 },
+        { id: "b", text: "Python", votes: 38 },
+        { id: "c", text: "TypeScript", votes: 52 },
+        { id: "d", text: "Rust", votes: 25 },
+      ],
+    },
+    {
+      id: "2",
+      title: "How do you prefer to work?",
+      options: [
+        { id: "a", text: "Remote", votes: 67 },
+        { id: "b", text: "Office", votes: 23 },
+        { id: "c", text: "Hybrid", votes: 48 },
+      ],
+    },
+  ]);
 
-  const result = useMemo(() => {
-    const w = parseFloat(weight);
-    const h = parseFloat(height);
-    return calculateBMI(w, h, isMetric);
-  }, [weight, height, isMetric]);
+  const [showModal, setShowModal] = useState(false);
+
+  const handleVote = (pollId: string, optionId: string) => {
+    setPolls((prevPolls) =>
+      prevPolls.map((poll) => {
+        if (poll.id === pollId) {
+          return {
+            ...poll,
+            userVoted: true,
+            userVotedFor: optionId,
+            options: poll.options.map((option) =>
+              option.id === optionId
+                ? { ...option, votes: option.votes + 1 }
+                : option
+            ),
+          };
+        }
+        return poll;
+      })
+    );
+  };
+
+  const handleCreatePoll = (title: string, options: string[]) => {
+    const newPoll: Poll = {
+      id: String(Date.now()),
+      title,
+      options: options.map((text, idx) => ({
+        id: String(idx),
+        text,
+        votes: 0,
+      })),
+    };
+    setPolls((prev) => [newPoll, ...prev]);
+    setShowModal(false);
+  };
+
+  const getTotalVotes = (poll: Poll) => {
+    return poll.options.reduce((sum, option) => sum + option.votes, 0);
+  };
+
+  const getPercentage = (votes: number, total: number) => {
+    if (total === 0) return 0;
+    return Math.round((votes / total) * 100);
+  };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-amber-50">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-40">
-        <div className="max-w-4xl mx-auto px-6 py-6 sm:py-8">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-amber-500 rounded-2xl flex items-center justify-center">
-              <Scale className="w-7 h-7 text-white" />
-            </div>
+      <div className="bg-gradient-to-r from-primary to-secondary text-white py-12">
+        <div className="max-w-6xl mx-auto px-4">
+          <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">BMI Calculator</h1>
-              <p className="text-gray-600 text-sm">Track your Body Mass Index</p>
+              <h1 className="text-4xl font-bold mb-2">Opinion Polls</h1>
+              <p className="text-lg opacity-90">
+                Share your thoughts and see what others think
+              </p>
             </div>
+            <TrendingUp size={40} className="opacity-80" />
           </div>
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="max-w-4xl mx-auto px-6 py-8 sm:py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Input Section */}
-          <div className="bg-white rounded-2xl border border-gray-200 p-8 shadow-sm">
-            <h2 className="text-xl font-bold text-gray-900 mb-6">Enter Your Details</h2>
+      <div className="max-w-6xl mx-auto px-4 py-12">
+        {/* Create Button */}
+        <div className="mb-8 flex justify-end">
+          <Button
+            onClick={() => setShowModal(true)}
+            className="bg-primary hover:bg-primary/90 text-white gap-2"
+            size="lg"
+          >
+            <Plus size={20} />
+            Create Poll
+          </Button>
+        </div>
 
-            {/* Unit Toggle */}
-            <div className="mb-8">
-              <label className="block text-sm font-semibold text-gray-900 mb-3">
-                Unit System
-              </label>
-              <div className="flex gap-3">
-                <button
-                  onClick={() => setIsMetric(true)}
-                  className={cn(
-                    "flex-1 py-3 rounded-lg font-semibold transition-all",
-                    isMetric
-                      ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg"
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-150"
-                  )}
-                >
-                  Metric
-                </button>
-                <button
-                  onClick={() => setIsMetric(false)}
-                  className={cn(
-                    "flex-1 py-3 rounded-lg font-semibold transition-all",
-                    !isMetric
-                      ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg"
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-150"
-                  )}
-                >
-                  Imperial
-                </button>
-              </div>
-            </div>
+        {/* Polls Grid */}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {polls.map((poll) => {
+            const totalVotes = getTotalVotes(poll);
+            const hasVoted = poll.userVoted;
 
-            {/* Weight Input */}
-            <div className="mb-6">
-              <label className="block text-sm font-semibold text-gray-900 mb-2">
-                Weight ({isMetric ? "kg" : "lbs"})
-              </label>
-              <input
-                type="number"
-                value={weight}
-                onChange={(e) => setWeight(e.target.value)}
-                placeholder={isMetric ? "e.g., 70" : "e.g., 154"}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent text-gray-900 placeholder-gray-500 text-lg"
-              />
-              <p className="text-xs text-gray-500 mt-1">
-                {isMetric ? "Enter weight in kilograms" : "Enter weight in pounds"}
-              </p>
-            </div>
-
-            {/* Height Input */}
-            <div className="mb-8">
-              <label className="block text-sm font-semibold text-gray-900 mb-2">
-                Height ({isMetric ? "cm" : "inches"})
-              </label>
-              <input
-                type="number"
-                value={height}
-                onChange={(e) => setHeight(e.target.value)}
-                placeholder={isMetric ? "e.g., 175" : "e.g., 69"}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent text-gray-900 placeholder-gray-500 text-lg"
-              />
-              <p className="text-xs text-gray-500 mt-1">
-                {isMetric ? "Enter height in centimeters" : "Enter height in inches"}
-              </p>
-            </div>
-
-            {/* Info Box */}
-            <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-              <div className="flex gap-3">
-                <Activity className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-sm font-semibold text-amber-900">BMI Guidelines</p>
-                  <p className="text-xs text-amber-800 mt-1">
-                    BMI is calculated as weight ÷ (height)². It's a general indicator and doesn't account for muscle mass or bone density.
+            return (
+              <div
+                key={poll.id}
+                className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow"
+              >
+                {/* Poll Header */}
+                <div className="bg-gradient-to-r from-primary/10 to-secondary/10 p-6">
+                  <h2 className="text-xl font-semibold text-gray-800">
+                    {poll.title}
+                  </h2>
+                  <p className="text-sm text-gray-600 mt-2">
+                    {totalVotes} {totalVotes === 1 ? "vote" : "votes"}
                   </p>
                 </div>
-              </div>
-            </div>
-          </div>
 
-          {/* Result Section */}
-          <div className="flex flex-col gap-6">
-            {result ? (
-              <>
-                {/* BMI Score Card */}
-                <div className={cn("bg-gradient-to-br", result.color, "rounded-2xl p-8 text-white shadow-lg")}>
-                  <div className="flex items-center gap-2 mb-2">
-                    <Check className="w-5 h-5" />
-                    <span className="text-sm font-semibold opacity-90">Your Result</span>
-                  </div>
-                  <div className="text-5xl font-bold mb-2">{result.bmi}</div>
-                  <div className="text-2xl font-semibold opacity-90 mb-4">{result.category}</div>
-                  <div className="h-1 bg-white/30 rounded-full mb-4"></div>
-                  <p className="text-sm opacity-95">{result.description}</p>
+                {/* Poll Options */}
+                <div className="p-6 space-y-3">
+                  {poll.options.map((option) => {
+                    const percentage = getPercentage(option.votes, totalVotes);
+                    const isSelected = hasVoted && poll.userVotedFor === option.id;
+
+                    return (
+                      <div key={option.id}>
+                        <button
+                          onClick={() => !hasVoted && handleVote(poll.id, option.id)}
+                          disabled={hasVoted}
+                          className={cn(
+                            "w-full text-left p-3 rounded-lg border-2 transition-all",
+                            hasVoted
+                              ? "cursor-default"
+                              : "cursor-pointer hover:border-primary",
+                            isSelected
+                              ? "border-primary bg-primary/5"
+                              : "border-gray-200",
+                            !hasVoted && "hover:bg-gray-50"
+                          )}
+                        >
+                          <div className="flex items-center justify-between mb-2">
+                            <span
+                              className={cn(
+                                "font-medium",
+                                isSelected && "text-primary"
+                              )}
+                            >
+                              {option.text}
+                            </span>
+                            <span className="text-sm font-semibold text-gray-600">
+                              {percentage}%
+                            </span>
+                          </div>
+
+                          {/* Progress Bar */}
+                          <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                            <div
+                              className={cn(
+                                "h-full rounded-full transition-all duration-300",
+                                isSelected
+                                  ? "bg-gradient-to-r from-primary to-secondary"
+                                  : "bg-gradient-to-r from-gray-300 to-gray-400"
+                              )}
+                              style={{ width: `${percentage}%` }}
+                            />
+                          </div>
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
 
-                {/* BMI Scale */}
-                <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
-                  <h3 className="text-sm font-semibold text-gray-900 mb-4">BMI Scale</h3>
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Underweight</span>
-                      <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1 rounded">
-                        &lt; 18.5
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Normal Weight</span>
-                      <span className="text-xs font-semibold text-green-600 bg-green-50 px-3 py-1 rounded">
-                        18.5 - 24.9
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Overweight</span>
-                      <span className="text-xs font-semibold text-yellow-600 bg-yellow-50 px-3 py-1 rounded">
-                        25 - 29.9
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Obese</span>
-                      <span className="text-xs font-semibold text-red-600 bg-red-50 px-3 py-1 rounded">
-                        ≥ 30
-                      </span>
-                    </div>
+                {/* Vote Status */}
+                {hasVoted && (
+                  <div className="px-6 pb-6">
+                    <p className="text-sm text-primary font-medium text-center">
+                      ✓ You voted for this poll
+                    </p>
                   </div>
-                </div>
-              </>
-            ) : (
-              <div className="bg-white rounded-2xl border border-gray-200 p-8 shadow-sm h-full flex items-center justify-center">
-                <div className="text-center">
-                  <AlertCircle className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-                  <p className="text-gray-600 font-medium">Enter your weight and height</p>
-                  <p className="text-sm text-gray-500 mt-1">to calculate your BMI</p>
-                </div>
+                )}
               </div>
-            )}
-          </div>
+            );
+          })}
         </div>
 
-        {/* Health Tips */}
-        <div className="mt-12">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">Health Tips</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
-                <svg
-                  className="w-6 h-6 text-blue-600"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M13 10V3L4 14h7v7l9-11h-7z"
-                  />
-                </svg>
-              </div>
-              <h3 className="font-semibold text-gray-900 mb-2">Exercise Regularly</h3>
-              <p className="text-sm text-gray-600">
-                Aim for at least 150 minutes of moderate activity per week
-              </p>
-            </div>
-
-            <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
-                <svg
-                  className="w-6 h-6 text-green-600"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"
-                  />
-                </svg>
-              </div>
-              <h3 className="font-semibold text-gray-900 mb-2">Balanced Diet</h3>
-              <p className="text-sm text-gray-600">
-                Focus on whole foods, vegetables, and lean proteins
-              </p>
-            </div>
-
-            <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
-                <svg
-                  className="w-6 h-6 text-purple-600"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"
-                  />
-                  <circle cx="12" cy="7" r="4" />
-                </svg>
-              </div>
-              <h3 className="font-semibold text-gray-900 mb-2">Sleep Well</h3>
-              <p className="text-sm text-gray-600">
-                Get 7-9 hours of quality sleep each night
-              </p>
-            </div>
+        {/* Empty State */}
+        {polls.length === 0 && (
+          <div className="text-center py-16">
+            <TrendingUp size={48} className="mx-auto text-gray-400 mb-4" />
+            <p className="text-gray-600 text-lg mb-4">
+              No polls yet. Be the first to create one!
+            </p>
+            <Button onClick={() => setShowModal(true)} className="gap-2">
+              <Plus size={20} />
+              Create First Poll
+            </Button>
           </div>
-        </div>
+        )}
       </div>
+
+      {/* Create Poll Modal */}
+      <CreatePollModal
+        isOpen={showModal}
+        onClose={() => setShowModal(false)}
+        onCreatePoll={handleCreatePoll}
+      />
     </div>
   );
 }
